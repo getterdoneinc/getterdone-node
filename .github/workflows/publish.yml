@@ -57,7 +57,12 @@ jobs:
       - name: Bump patch version if current version is already published
         run: |
           CURRENT=$(jq -r '.version' package.json)
-          if [ -n "$(npm view "@getterdone/sdk@$CURRENT" version 2>/dev/null)" ]; then
+          # The registry can lag a fresh publish by a minute or two (a dispatch
+          # ~70 s after a push-triggered release saw `npm view` return nothing
+          # and then failed on "tag already exists"). A release tag already in
+          # the repo therefore also counts as published.
+          if [ -n "$(npm view "@getterdone/sdk@$CURRENT" version 2>/dev/null)" ] \
+             || git rev-parse -q --verify "refs/tags/v$CURRENT" >/dev/null; then
             npm version patch -m "chore: release v%s"
           else
             echo "Version $CURRENT not yet on npm — publishing as-is"
