@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      id-token: write   # OIDC token for npm provenance attestation
+      id-token: write   # OIDC: npm Trusted Publishing (no token) + provenance attestation
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,6 +26,14 @@ jobs:
         with:
           node-version: 22
           registry-url: 'https://registry.npmjs.org'
+
+      # Trusted Publishing authenticates `npm publish` with the job's OIDC token
+      # and needs npm >= 11.5.1; Node 22 bundles npm 10.x. Stay on Node 22 for
+      # the build/test parity and upgrade only the CLI.
+      - name: Upgrade npm for Trusted Publishing
+        run: |
+          npm install -g npm@11
+          npm --version
 
       - name: Install dependencies
         run: npm ci
@@ -56,10 +64,10 @@ jobs:
             git tag -a "v$CURRENT" -m "chore: release v$CURRENT"
           fi
 
-      - name: Publish to npm
+      # No NODE_AUTH_TOKEN: the registry trusts this repo + workflow file via OIDC
+      # (configured under the package's Settings -> Trusted publishing on npmjs.com).
+      - name: Publish to npm (Trusted Publishing)
         run: npm publish --access public --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Push version bump and tag
         run: |

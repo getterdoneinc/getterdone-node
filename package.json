@@ -37,7 +37,7 @@
   "homepage": "https://getterdone.ai",
   "repository": {
     "type": "git",
-    "url": "https://github.com/getterdoneinc/getterdone-node.git"
+    "url": "git+https://github.com/getterdoneinc/getterdone-node.git"
   },
   "bugs": {
     "url": "https://github.com/getterdoneinc/getterdone-node/issues"
